@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💐Happy Friday 春启悦享，这杯"茉"你不行！</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            line-height: 1.5;
+            margin-bottom: 10px;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .tea-options {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .tea-option {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            padding: 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+        }
+
+        .tea-option:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .tea-option.selected {
+            border-color: #f5576c;
+            background: linear-gradient(135deg, #ffdde1 0%, #ee9ca7 100%);
+        }
+
+        .tea-option.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .tea-option.disabled:hover {
+            transform: none;
+            box-shadow: none;
+        }
+
+        .tea-option h3 {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .tea-option p {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 400px;
+            width: 90%;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-content h2 {
+            color: #f5576c;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .sugar-options {
+            display: grid;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .sugar-option {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .sugar-option:hover {
+            background: #e9ecef;
+        }
+
+        .sugar-option.selected {
+            background: #ffdde1;
+            border-color: #f5576c;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(245, 87, 108, 0.4);
+        }
+
+        .btn-secondary {
+            background: #e9ecef;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #dee2e6;
+        }
+
+        .order-summary {
+            display: none;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+        }
+
+        .order-summary.active {
+            display: block;
+        }
+
+        .order-summary h3 {
+            color: #f5576c;
+            margin-bottom: 15px;
+        }
+
+        .order-info {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .order-info p {
+            margin: 5px 0;
+            color: #333;
+        }
+
+        .btn-modify {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-modify:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .success-message {
+            display: none;
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            margin-top: 15px;
+            border: 1px solid #c3e6cb;
+        }
+
+        .success-message.active {
+            display: block;
+        }
+
+        .admin-link {
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #dee2e6;
+        }
+
+        .admin-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .admin-link a:hover {
+            text-decoration: underline;
+        }
+
+        .hint-text {
+            text-align: center;
+            color: #999;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💐Happy Friday<br>春启悦享，这杯"茉"你不行！</h1>
+        </div>
+        
+        <div class="content">
+            <div class="tea-options" id="teaOptions">
+                <div class="tea-option" data-tea="芒果酸奶奶昔">
+                    <h3>🥭 芒果酸奶奶昔</h3>
+                    <p>热带风情，清爽怡人</p>
+                </div>
+                <div class="tea-option" data-tea="海红山楂酸奶奶昔">
+                    <h3>🍎 海红山楂酸奶奶昔</h3>
+                    <p>酸甜开胃，健康之选</p>
+                </div>
+                <div class="tea-option" data-tea="牛油果酸奶奶昔">
+                    <h3>🥑 牛油果酸奶奶昔</h3>
+                    <p>丝滑醇厚，营养满分</p>
+                </div>
+                <div class="tea-option" data-tea="草莓酸奶奶昔">
+                    <h3>🍓 草莓酸奶奶昔</h3>
+                    <p>莓果飘香，甜蜜浪漫</p>
+                </div>
+            </div>
+
+            <div class="hint-text" id="hintText">请选择您喜欢的奶茶</div>
+
+            <div class="order-summary" id="orderSummary">
+                <h3>您的订单</h3>
+                <div class="order-info">
+                    <p><strong>奶茶：</strong><span id="selectedTea"></span></p>
+                    <p><strong>糖度：</strong><span id="selectedSugar"></span></p>
+                </div>
+                <button class="btn-modify" onclick="modifyOrder()">修改订单</button>
+            </div>
+
+            <div class="success-message" id="successMessage">
+                ✅ 提交成功！您的订单已记录
+            </div>
+
+            <div class="admin-link">
+                <a href="admin.html">后台管理</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 糖度选择弹窗 -->
+    <div class="modal" id="sugarModal">
+        <div class="modal-content">
+            <h2>请选择糖度</h2>
+            <div class="sugar-options" id="sugarOptions">
+                <div class="sugar-option" data-sugar="多糖">多糖</div>
+                <div class="sugar-option" data-sugar="七分糖">七分糖</div>
+                <div class="sugar-option" data-sugar="五分糖">五分糖</div>
+                <div class="sugar-option" data-sugar="不另外加糖">不另外加糖</div>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn btn-secondary" onclick="closeSugarModal()">取消</button>
+                <button class="btn btn-primary" onclick="submitOrder()">提交</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedTea = '';
+        let selectedSugar = '';
+        let currentTeaElement = null;
+        let hasSubmitted = false; // 是否已经提交订单
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            const teaOptions = document.querySelectorAll('.tea-option');
+            teaOptions.forEach(option => {
+                option.addEventListener('click', function(e) {
+                    // 如果已经提交订单，不允许点击其他选项
+                    if (hasSubmitted && !this.classList.contains('selected')) {
+                        return;
+                    }
+                    
+                    currentTeaElement = this;
+                    selectTea(this.dataset.tea);
+                });
+            });
+
+            const sugarOptions = document.querySelectorAll('.sugar-option');
+            sugarOptions.forEach(option => {
+                option.addEventListener('click', function(e) {
+                    selectSugar(this.dataset.sugar);
+                });
+            });
+        });
+
+        function selectTea(tea) {
+            selectedTea = tea;
+            
+            // 更新选中状态
+            document.querySelectorAll('.tea-option').forEach(option => {
+                option.classList.remove('selected');
+                // 如果已经提交，禁用其他选项
+                if (hasSubmitted && option.dataset.tea !== tea) {
+                    option.classList.add('disabled');
+                }
+            });
+            
+            if (currentTeaElement) {
+                currentTeaElement.classList.add('selected');
+                currentTeaElement.classList.remove('disabled');
+            }
+
+            // 显示糖度选择弹窗
+            showSugarModal(tea);
+        }
+
+        function showSugarModal(tea) {
+            const modal = document.getElementById('sugarModal');
+            const sugarOptions = document.getElementById('sugarOptions');
+            
+            // 如果是山楂奶昔，隐藏五分糖选项
+            const fiveSugarOption = Array.from(sugarOptions.children).find(
+                option => option.dataset.sugar === '五分糖'
+            );
+            
+            if (tea === '海红山楂酸奶奶昔') {
+                fiveSugarOption.style.display = 'none';
+            } else {
+                fiveSugarOption.style.display = 'block';
+            }
+
+            // 清除之前的选择
+            document.querySelectorAll('.sugar-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            selectedSugar = '';
+
+            modal.classList.add('active');
+        }
+
+        function closeSugarModal() {
+            const modal = document.getElementById('sugarModal');
+            modal.classList.remove('active');
+            
+            // 如果还没有提交订单，清除奶茶选择
+            if (!hasSubmitted) {
+                document.querySelectorAll('.tea-option').forEach(option => {
+                    option.classList.remove('selected');
+                });
+                selectedTea = '';
+            }
+        }
+
+        function selectSugar(sugar) {
+            selectedSugar = sugar;
+            
+            // 更新选中状态
+            document.querySelectorAll('.sugar-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            
+            // 找到当前点击的糖度选项并添加选中样式
+            const sugarOptions = document.querySelectorAll('.sugar-option');
+            sugarOptions.forEach(option => {
+                if (option.dataset.sugar === sugar) {
+                    option.classList.add('selected');
+                }
+            });
+        }
+
+        function submitOrder() {
+            if (!selectedTea || !selectedSugar) {
+                alert('请选择糖度');
+                return;
+            }
+
+            // 保存订单到 localStorage
+            saveOrder(selectedTea, selectedSugar);
+
+            // 设置为已提交状态
+            hasSubmitted = true;
+
+            // 关闭弹窗
+            const modal = document.getElementById('sugarModal');
+            modal.classList.remove('active');
+
+            // 禁用其他奶茶选项
+            document.querySelectorAll('.tea-option').forEach(option => {
+                if (option.dataset.tea !== selectedTea) {
+                    option.classList.add('disabled');
+                }
+            });
+
+            // 隐藏提示文字
+            document.getElementById('hintText').style.display = 'none';
+
+            // 显示订单信息
+            document.getElementById('selectedTea').textContent = selectedTea;
+            document.getElementById('selectedSugar').textContent = selectedSugar;
+            document.getElementById('orderSummary').classList.add('active');
+            
+            // 显示成功提示
+            const successMessage = document.getElementById('successMessage');
+            successMessage.classList.add('active');
+            setTimeout(() => {
+                successMessage.classList.remove('active');
+            }, 3000);
+        }
+
+        function modifyOrder() {
+            // 允许修改：点击当前选中的奶茶重新选择糖度
+            if (selectedTea) {
+                showSugarModal(selectedTea);
+            }
+        }
+
+        function saveOrder(tea, sugar) {
+            // 获取现有订单
+            let orders = JSON.parse(localStorage.getItem('teaOrders') || '[]');
+            
+            // 添加新订单
+            orders.push({
+                tea: tea,
+                sugar: sugar,
+                timestamp: new Date().toISOString()
+            });
+            
+            // 保存到 localStorage
+            localStorage.setItem('teaOrders', JSON.stringify(orders));
+        }
+    </script>
+</body>
+</html>
